@@ -5,6 +5,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.2.1] — 2026-07-08 — Packaging fixes (fresh-install correctness)
+
+### Fixed
+- **`scipy` is now a declared dependency** (`pyproject.toml` + `requirements.txt`).
+  It is used by the consensus analysis (optimal assignment); a `pip install`
+  previously fell back to a slower path without it.
+- **`demo.yaml` and the up-to-date example configs are now bundled** in the
+  installed package, so `lab-camera-init` copies them after a `pip install`
+  (they were only present in the source tree before).
+- README: corrected the output-folder names and description.
+
+---
+
 ## [1.2.0] — 2026-07-02 — Marker-based (optoelectronic) capture mode
 
 ### Added

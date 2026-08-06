@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lab-camera-optimizer"
-version = "1.2.0"
+version = "1.2.1"
 description = "Automated camera placement optimiser for markerless biomechanics motion capture labs"
 readme = "README.md"
 license = "MIT"
@@ -31,6 +31,7 @@ dependencies = [
     "matplotlib>=3.7",
     "pyyaml>=6.0",
     "tqdm>=4.65",
+    "scipy>=1.10",
 ]
 
 [project.urls]

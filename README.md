@@ -110,12 +110,13 @@ the optimisation. To skip the preview (e.g. for batch runs):
 python optimize.py --config configs/example_simple.yaml --no-preview
 ```
 
-Results are saved in `outputs/`:
-- `FINAL_RESULT_*.png` — 4-panel figure (top view, heatmap, side view, coverage bar chart)
-- `graphs/` — intermediate graphs for each optimisation attempt
-- `graphs_optimal/` — best result per zone combination, ranked by score
-- `log_*.txt` — full optimisation log
-- `preview_room/` — room layout previews
+Each run creates its own timestamped folder `outputs/<config>_<date>_<time>/`:
+- `FINAL_RESULT_*.png` — the result figure (top view + coverage; marker-reconstruction views in marker-based mode)
+- `graphs_best_per_combo/` — best result per zone combination, ranked by score
+- `graphs_all/` — every optimisation attempt (only when `graph_mode: all`)
+- `CONSENSUS.png` / `consensus_topk.json` — robustness analysis (when `consensus_topk > 0`)
+- `log.txt` — full optimisation log
+- `outputs/preview_room/` — room layout previews
 
 ---
 
