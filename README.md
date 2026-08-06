@@ -61,9 +61,9 @@ This copies the example YAML configs into `configs/` and creates the `outputs/`
 folder in your current directory. Three commands are then available:
 
 ```bash
-lab-camera-init                                        # copy example configs (run once)
-lab-camera-preview   --config configs/example_simple.yaml
-lab-camera-optimizer --config configs/example_simple.yaml
+lab-camera-init                                # copy example configs (run once)
+lab-camera-preview   --config configs/demo.yaml
+lab-camera-optimizer --config configs/demo.yaml   # ~30 s
 ```
 
 ### Option B — Clone and run locally
@@ -82,13 +82,19 @@ Python ≥ 3.10 recommended.
 
 ## Quick start
 
+> **New here?** Run the demo first — it finishes in about 30 seconds:
+> ```bash
+> python optimize.py --config configs/demo.yaml
+> ```
+> Then read on to adapt a config to your own lab.
+
 ### 1. Preview your room layout
 
 Before running the (potentially long) optimisation, always verify your room
 geometry, obstacles and capture zones visually:
 
 ```bash
-python preview_room.py --config configs/example_simple.yaml
+python preview_room.py --config configs/demo.yaml
 ```
 
 This saves a top-down PNG to `outputs/preview_room/` and opens an interactive
@@ -100,14 +106,14 @@ window. Use it every time you modify your config to catch geometry errors early.
 ### 2. Run the optimiser
 
 ```bash
-python optimize.py --config configs/example_simple.yaml
+python optimize.py --config configs/demo.yaml
 ```
 
 The room preview is shown automatically at startup. Close the window to start
 the optimisation. To skip the preview (e.g. for batch runs):
 
 ```bash
-python optimize.py --config configs/example_simple.yaml --no-preview
+python optimize.py --config configs/demo.yaml --no-preview
 ```
 
 Each run creates its own timestamped folder `outputs/<config>_<date>_<time>/`:
@@ -126,7 +132,8 @@ Each run creates its own timestamped folder `outputs/<config>_<date>_<time>/`:
 
 | File | Description |
 |---|---|
-| `configs/example_simple.yaml` | **Start here** — 10×6 m rectangle, one camera set, no obstacles |
+| `configs/demo.yaml` | **Start here** — smallest working example (8×5 m, 6 cameras, one zone). Runs in ~30 s |
+| `configs/example_simple.yaml` | Fully-commented 10×6 m rectangle — the template to copy for your own lab |
 | `configs/example_real_world.yaml` | Full real-world example — L-shaped room, obstacles, two camera sets, corridor |
 | `configs/T_zone_direction_change.yaml` | T-shaped capture zone for direction-change analysis |
 
