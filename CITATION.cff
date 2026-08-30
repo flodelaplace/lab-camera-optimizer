@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software in a research publication, please cite it as below."
+message: "If you use this software in a research publication, please cite the conference paper in 'preferred-citation' below."
 type: software
 title: "Lab Camera Optimizer"
 abstract: >
@@ -23,10 +23,31 @@ identifiers:
 repository-code: "https://github.com/flodelaplace/lab-camera-optimizer"
 keywords:
   - biomechanics
-  - motion capture
+  - markerless motion capture
   - camera placement
-  - optimisation
-  - markerless
+  - multi-view geometry
+  - coverage optimization
+  - motion capture lab design
   - line-of-sight
   - Python
+
+preferred-citation:
+  type: conference-paper
+  title: "Automated optimal camera placement for markerless biomechanics: a comparative study against manual setups"
+  year: 2026
+  doi: "10.5281/zenodo.22178722"
+  conference:
+    name: "21st Journee de l'Ecole Doctorale Sciences du Mouvement Humain (JED SMH)"
+    city: "Nice"
+    country: "FR"
+  authors:
+    - family-names: Delaplace
+      given-names: Florian
+      orcid: "https://orcid.org/0009-0005-9139-7684"
+    - family-names: Piche
+      given-names: Elodie
+    - family-names: Chorin
+      given-names: Frederic
+    - family-names: Zory
+      given-names: Raphael
 

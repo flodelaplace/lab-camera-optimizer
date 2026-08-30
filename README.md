@@ -12,13 +12,25 @@ all evaluation points, with optional bilateral coverage constraints.
 
 ## How to cite
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22178722.svg)](https://doi.org/10.5281/zenodo.22178722)
+
 If you use this tool in a research publication, please cite the conference paper:
 
-> Delaplace F. — *Lab Camera Optimizer: automated camera placement for
-> markerless biomechanics motion capture laboratories* — JED 2026.
-> DOI: [10.5281/zenodo.22178722](https://doi.org/10.5281/zenodo.22178722)
+> Delaplace, F., Piche, E., Chorin, F., & Zory, R. (2026). *Automated optimal
+> camera placement for markerless biomechanics: a comparative study against
+> manual setups.* 21st Journée de l'École Doctorale Sciences du Mouvement Humain
+> (JED SMH), Nice, France. https://doi.org/10.5281/zenodo.22178722
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22178722.svg)](https://doi.org/10.5281/zenodo.22178722)
+```bibtex
+@inproceedings{delaplace2026camera,
+  author    = {Delaplace, Florian and Piche, Elodie and Chorin, Fr\'ed\'eric and Zory, Rapha\"el},
+  title     = {Automated optimal camera placement for markerless biomechanics: a comparative study against manual setups},
+  booktitle = {21st Journ\'ee de l'\'Ecole Doctorale Sciences du Mouvement Humain (JED SMH)},
+  address   = {Nice, France},
+  year      = {2026},
+  doi       = {10.5281/zenodo.22178722}
+}
+```
 
 ---
 
@@ -462,14 +474,11 @@ Presented at **JED 2026**:
 
 ## Citing this tool
 
-If you use this tool in a research publication, please cite the conference
-paper (DOI [10.5281/zenodo.22178722](https://doi.org/10.5281/zenodo.22178722)).
+Please cite the conference paper — see the [**How to cite**](#how-to-cite)
+section at the top of this README for the full reference and a BibTeX entry
+(DOI [10.5281/zenodo.22178722](https://doi.org/10.5281/zenodo.22178722)).
 GitHub also shows a *"Cite this repository"* button from the `CITATION.cff`
-file at the root of this repository.
-
-> Delaplace F. — *Lab Camera Optimizer: automated camera placement for
-> markerless biomechanics motion capture laboratories* — JED 2026.
-> DOI: 10.5281/zenodo.22178722
+file, which points to the same paper.
 
 ---
 
