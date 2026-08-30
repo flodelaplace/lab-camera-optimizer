@@ -10,6 +10,18 @@ all evaluation points, with optional bilateral coverage constraints.
 
 ---
 
+## How to cite
+
+If you use this tool in a research publication, please cite the conference paper:
+
+> Delaplace F. — *Lab Camera Optimizer: automated camera placement for
+> markerless biomechanics motion capture laboratories* — JED 2026.
+> DOI: [10.5281/zenodo.22178722](https://doi.org/10.5281/zenodo.22178722)
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22178722.svg)](https://doi.org/10.5281/zenodo.22178722)
+
+---
+
 ## Features
 
 - **Two capture modes** — **markerless** (whole-body pose, the default) and **marker-based** (optoelectronic systems like OptiTrack/Vicon: each body marker must be triangulated by ≥2 cameras, with body self-occlusion modelled)
@@ -450,12 +462,14 @@ Presented at **JED 2026**:
 
 ## Citing this tool
 
-If you use this tool in a research publication, please cite it using the
-`CITATION.cff` file at the root of this repository (GitHub shows a
-*"Cite this repository"* button automatically).
+If you use this tool in a research publication, please cite the conference
+paper (DOI [10.5281/zenodo.22178722](https://doi.org/10.5281/zenodo.22178722)).
+GitHub also shows a *"Cite this repository"* button from the `CITATION.cff`
+file at the root of this repository.
 
 > Delaplace F. — *Lab Camera Optimizer: automated camera placement for
-> markerless biomechanics motion capture laboratories* — 2026.
+> markerless biomechanics motion capture laboratories* — JED 2026.
+> DOI: 10.5281/zenodo.22178722
 
 ---
 
