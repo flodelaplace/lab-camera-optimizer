@@ -1,3 +1,5 @@
+
+
 # Lab Camera Optimizer
 
 **Optimal camera placement for markerless biomechanics motion capture labs.**
@@ -82,12 +84,13 @@ lab-camera-init
 ```
 
 This copies the example YAML configs into `configs/` and creates the `outputs/`
-folder in your current directory. Three commands are then available:
+folder in your current directory. Four commands are then available:
 
 ```bash
 lab-camera-init                                # copy example configs (run once)
 lab-camera-preview   --config configs/demo.yaml
 lab-camera-optimizer --config configs/demo.yaml   # ~30 s
+lab-camera-evaluate  --config configs/evaluate_labo_CHU.yaml
 ```
 
 ### Option B — Clone and run locally
@@ -493,4 +496,3 @@ This project is licensed under the **MIT License** — see the
 
 Pull requests and issues are welcome.
 Please open an issue before submitting large changes.
-
