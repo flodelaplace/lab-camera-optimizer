@@ -493,12 +493,19 @@ def generate_candidates(cfg, state, wall_step=0.35, angle_steps=24,
         walk_margin = cam_B.walk_axis_margin
         max_r_b     = cam_B.max_range
         cam_z_b     = max(cam_B.height_options)
+        # The subject occupies the walk corridor AND the STS spot, so a tripod
+        # cannot physically stand there. Keep tripods clear of both.
+        point_zone  = next((z for z in cfg.capture_zones if z.type == "point"), None)
+        sts_clear   = (cfg.STS_RADIUS + 0.35) if point_zone is not None else -1.0
 
         for xi in np.arange(min(xs_r)+0.4, max(xs_r), tripod_grid_step):
             for yi in np.arange(min(ys_r)+0.4, max(ys_r), tripod_grid_step):
                 if not point_in_room(xi, yi, room_corners, obstacles, room_height):
                     continue
                 if abs(yi - walk_y) < walk_margin:
+                    continue
+                # Not on the STS spot (subject sits/stands there).
+                if sts_clear > 0 and math.hypot(xi - sts_x, yi - sts_y) < sts_clear:
                     continue
 
                 # Zone sample points this position can plausibly reach

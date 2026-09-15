@@ -204,6 +204,74 @@ def _place_set_idx(role, n, all_idx, cands, cov, covA, covB, meta, cfg,
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# ISOLATED-CAMERA RELOCATION — index based
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _relocate_isolated_idx(roles, candsR, covR, covA, covB, meta, cfg,
+                           spc, selA, selB, threshold_frac=0.005):
+    """
+    Post-placement pass. A camera whose MARGINAL contribution to the total score
+    is ~0 (it is stranded far from the capture zone / out of useful range, or
+    fully redundant) is relocated to the candidate position that maximises the
+    total score — respecting min_spacing to the other cameras of its set.
+
+    Prevents wasted "isolated" cameras: forcing exactly N cameras can otherwise
+    strand one where the diverse-init put it and 1-opt (subsampled pool) never
+    recovers it. The marginal check is cheap (two table scores per camera); the
+    expensive full-pool relocation only runs for a genuinely isolated camera,
+    which is rare, so the added cost is negligible in practice.
+
+    Returns the (possibly updated) selA, selB index lists.
+    """
+    sel = {'A': list(selA), 'B': list(selB)}
+    total = score_indexed(sel['A'], sel['B'], covA, covB, meta, cfg)[0]
+    if total <= 0.0:
+        return sel['A'], sel['B']
+    thresh = threshold_frac * total
+
+    def _score(a_sel, b_sel):
+        return score_indexed(a_sel, b_sel, covA, covB, meta, cfg)[0]
+
+    for role in roles:
+        cands       = candsR[role]
+        cov         = covR[role]
+        min_spacing = spc[role]
+        for _pass in range(2):                       # re-scan while something moves
+            moved = False
+            for pos in range(len(sel[role])):
+                cam = sel[role][pos]
+                others = [c for j, c in enumerate(sel[role]) if j != pos]
+                if role == 'A':
+                    s_with    = _score(others + [cam], sel['B'])
+                    s_without = _score(others,          sel['B'])
+                else:
+                    s_with    = _score(sel['A'], others + [cam])
+                    s_without = _score(sel['A'], others)
+                if (s_with - s_without) > thresh:
+                    continue                          # camera pulls its weight
+
+                # Isolated → best relocation over the FULL candidate pool.
+                best_c, best_s = cam, s_with
+                for c in range(len(cands)):
+                    if c in others or not cov[c]:
+                        continue
+                    cx, cy = cands[c][0], cands[c][1]
+                    if any(math.hypot(cx - cands[o][0], cy - cands[o][1]) < min_spacing
+                           for o in others):
+                        continue
+                    s = (_score(others + [c], sel['B']) if role == 'A'
+                         else _score(sel['A'], others + [c]))
+                    if s > best_s:
+                        best_s, best_c = s, c
+                if best_c != cam:
+                    sel[role][pos] = best_c
+                    moved = True
+            if not moved:
+                break
+    return sel['A'], sel['B']
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # FREE-ALLOCATION MODE — index based
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -410,6 +478,7 @@ def greedy_place_cameras(cam_A_cands, cam_B_cands,
     # decisive score from the precomputed table (score_indexed) instead.
     cylinder_mode = (getattr(cfg, "CAPTURE_MODE", "markerless") == "markerbased"
                      and getattr(cfg, "MARKER_BODY", "none") == "cylinder")
+    relocate_isolated = bool(getattr(cfg.opt, "relocate_isolated", True))
     walk_y    = state["walk_y"]
     sts_pos   = (state["sts_x"], state["sts_y"])
 
@@ -475,6 +544,14 @@ def greedy_place_cameras(cam_A_cands, cam_B_cands,
                                       list(range(len(cam_B_cands))), cam_B_cands,
                                       covB, covA, covB, meta, cfg, selA, [], algo,
                                       tripod_set.min_spacing, pbar=pbar, quiet=quiet)
+
+        # ── Relocate isolated (zero-contribution) cameras ────────────────────
+        if relocate_isolated and (selA or selB):
+            spc_all = {'A': wall_set.min_spacing   if wall_set   else 1.0,
+                       'B': tripod_set.min_spacing if tripod_set else 1.0}
+            selA, selB = _relocate_isolated_idx(
+                roles, candsR, covR, covA, covB, meta, cfg,
+                spc_all, selA, selB)
 
         cur_A = [cam_A_cands[i] for i in selA]
         cur_B = [cam_B_cands[i] for i in selB]

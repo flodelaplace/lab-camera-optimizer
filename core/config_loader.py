@@ -156,7 +156,17 @@ def load_config(yaml_path: str) -> "_Ns":
             y_options        = [float(y) for y in pl.get("y_options", [1.4])],
 
             # point zone
-            radius = float(z.get("radius", 0.5)),
+            radius   = float(z.get("radius", 0.5)),
+            # y_offset shifts the point (e.g. STS chair) OFF the walk axis,
+            # so it can sit beside the corridor rather than on it.
+            y_offset = float(z.get("y_offset", 0.0)),
+            # x (absolute) pins the point along the corridor; if omitted it
+            # defaults to the centre of the analysis zone.
+            x        = (float(z["x"]) if z.get("x") is not None else None),
+            # x_options sweeps the point over several x positions (combos), so
+            # the optimiser tests each and reports the best STS location.
+            x_options = ([float(v) for v in z["x_options"]]
+                         if z.get("x_options") is not None else None),
 
             # polygon zone — arbitrary shape (L, T, U, cross…)
             # vertices are in RELATIVE coordinates (origin = 0,0)
@@ -215,6 +225,9 @@ def load_config(yaml_path: str) -> "_Ns":
         marker_ring                  = int(opt.get("marker_ring", 8)),     # markers around the circumference
         marker_levels                = int(opt.get("marker_levels", 4)),   # marker heights (foot→head)
         body_radius                  = float(opt.get("body_radius", 0.20)),# cylinder radius (m)
+        # Post-placement pass: relocate any camera whose marginal contribution
+        # is ~0 (stranded / out of useful range) to the best free position.
+        relocate_isolated            = bool(opt.get("relocate_isolated", True)),
     )
     cfg.CAPTURE_MODE = cfg.opt.capture_mode
     cfg.MARKER_BODY  = cfg.opt.marker_body
@@ -317,14 +330,27 @@ def load_config(yaml_path: str) -> "_Ns":
         cfg.ANALYSIS_X_END     = cfg.WALK_X_END
 
     if sts:
-        cfg.STS_RADIUS = sts.radius
-        cfg.STS_X      = cfg.ANALYSIS_X_START + cfg.ZONE_LENGTH / 2.0 if analysis else _cx
-        cfg.STS_Y      = cfg.WALK_Y
+        cfg.STS_RADIUS   = sts.radius
+        cfg.STS_Y_OFFSET = getattr(sts, "y_offset", 0.0)   # beside-corridor shift
+        # STS x positions to test: x_options (sweep) > x (single) > centre.
+        if getattr(sts, "x_options", None):
+            cfg.STS_X_OPTIONS = list(sts.x_options)
+        elif getattr(sts, "x", None) is not None:
+            cfg.STS_X_OPTIONS = [sts.x]
+        else:
+            cfg.STS_X_OPTIONS = [None]
+        cfg.STS_X_ABS    = cfg.STS_X_OPTIONS[0]             # default/first
+        _default_x       = cfg.ANALYSIS_X_START + cfg.ZONE_LENGTH / 2.0 if analysis else _cx
+        cfg.STS_X        = cfg.STS_X_ABS if cfg.STS_X_ABS is not None else _default_x
+        cfg.STS_Y        = cfg.WALK_Y + cfg.STS_Y_OFFSET
     else:
         # No STS point — put it at the room centre (used only as a fallback reference)
-        cfg.STS_RADIUS = 0.5
-        cfg.STS_X      = _cx
-        cfg.STS_Y      = _cy
+        cfg.STS_RADIUS   = 0.5
+        cfg.STS_Y_OFFSET = 0.0
+        cfg.STS_X_OPTIONS = [None]
+        cfg.STS_X_ABS    = None
+        cfg.STS_X        = _cx
+        cfg.STS_Y        = _cy
 
     # Optimisation resolution shortcuts
     cfg.WALL_STEP        = cfg.opt.wall_step

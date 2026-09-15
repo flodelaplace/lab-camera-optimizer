@@ -153,6 +153,7 @@ def main():
         CORRIDOR_X_STARTS = CFG.CORRIDOR_X_STARTS
         ZONE_OFFSETS      = CFG.ZONE_OFFSETS
         ZONE_Y_WALKS      = CFG.ZONE_Y_WALKS
+        STS_X_OPTIONS     = getattr(CFG, "STS_X_OPTIONS", [None])
     else:
         # No corridor — single neutral iteration; polygon sweep drives all combos.
         CORRIDOR_LENGTH   = 0.0
@@ -160,6 +161,7 @@ def main():
         CORRIDOR_X_STARTS = [_room_cx]
         ZONE_OFFSETS      = [0.0]
         ZONE_Y_WALKS      = [_room_cy]
+        STS_X_OPTIONS     = [None]
 
     # ── Polygon zone offsets sweep ────────────────────────────────────────
     # Zones that share the same x_offsets+y_offsets are part of the same
@@ -200,11 +202,12 @@ def main():
         poly_combos = [()]
 
     total_combos = (len(CORRIDOR_X_STARTS) * len(ZONE_OFFSETS)
-                    * len(ZONE_Y_WALKS) * len(poly_combos))
+                    * len(ZONE_Y_WALKS) * len(STS_X_OPTIONS) * len(poly_combos))
 
     LOG.log(f"Grid: {len(CORRIDOR_X_STARTS)} corridor X"
             f"  ×  {len(ZONE_OFFSETS)} zone offsets"
             f"  ×  {len(ZONE_Y_WALKS)} Y positions"
+            f"  ×  {len(STS_X_OPTIONS)} STS x"
             f"  ×  {len(poly_combos)} polygon placement(s)"
             f"  =  {total_combos} combinations  (restarts={CFG.opt.restarts_per_combo})\n")
     if poly_zones:
@@ -234,8 +237,13 @@ def main():
             zone_start = corridor_x_start + zone_offset
             zone_end   = zone_start + ZONE_LENGTH
             for walk_y in ZONE_Y_WALKS:
-              for poly_combo in poly_combos:
+              for sts_x_abs in STS_X_OPTIONS:
+               for poly_combo in poly_combos:
                 combo_idx += 1
+
+                sts_suffix = (f"_S{sts_x_abs:.1f}"
+                              if (sts_x_abs is not None and len(STS_X_OPTIONS) > 1)
+                              else "")
 
                 poly_label_parts = []
                 for item in poly_combo:
@@ -246,7 +254,7 @@ def main():
                 if _has_corridor:
                     combo_label = (f"C{corridor_x_start:.0f}-{corridor_x_end:.0f}"
                                    f"_Z{zone_start:.0f}-{zone_end:.0f}"
-                                   f"_Y{walk_y:.1f}{poly_suffix}")
+                                   f"_Y{walk_y:.1f}{sts_suffix}{poly_suffix}")
                 else:
                     combo_label = f"Y{walk_y:.1f}{poly_suffix}" if poly_suffix else "poly_only"
 
@@ -273,6 +281,7 @@ def main():
                     "zone_end":         zone_end,
                     "zone_length":      ZONE_LENGTH,
                     "walk_y":           walk_y,
+                    "sts_x_abs":        sts_x_abs,
                     "poly_combo":       list(poly_combo),
                     "has_corridor":     _has_corridor,
                     "room_cx":          _room_cx,
@@ -401,8 +410,9 @@ def main():
 
         # Build zone state
         if _has_corridor:
-            sts_x = zone_start + ZONE_LENGTH / 2.0
-            sts_y = walk_y
+            _sts_x_abs = params.get("sts_x_abs", getattr(CFG, "STS_X_ABS", None))
+            sts_x = _sts_x_abs if _sts_x_abs is not None else zone_start + ZONE_LENGTH / 2.0
+            sts_y = walk_y + getattr(CFG, "STS_Y_OFFSET", 0.0)   # beside the corridor
         else:
             _best_z = max(
                 (z for z in CFG.capture_zones if z.type == "polygon"),

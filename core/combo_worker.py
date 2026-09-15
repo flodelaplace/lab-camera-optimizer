@@ -120,8 +120,10 @@ def process_combo(params):
             zone_start       = corridor_x_start
             zone_end         = corridor_x_end
     else:
-        sts_x = zone_start + params.get("zone_length", zone_end - zone_start) / 2.0
-        sts_y = walk_y
+        _sx = params.get("sts_x_abs", None)          # explicit STS x (sweep)
+        sts_x = (_sx if _sx is not None
+                 else zone_start + params.get("zone_length", zone_end - zone_start) / 2.0)
+        sts_y = walk_y + getattr(cfg, "STS_Y_OFFSET", 0.0)   # beside the corridor
 
     # ── Build state ───────────────────────────────────────────────────────
     wall_segs = build_wall_segments(cfg.ROOM_CORNERS, cfg.obstacles, cfg.ROOM_HEIGHT)

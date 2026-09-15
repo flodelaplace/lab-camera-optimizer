@@ -535,9 +535,13 @@ def _draw_marker_heatmap(ax, cam_A_list, cam_B_list, cfg, state, step=0.3):
         for (cx, cy, a, o, h) in cam_B_list:
             ax.plot(cx, cy, 's', color='magenta', ms=9, markeredgecolor='black', zorder=9)
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=mcolors.Normalize(0, 1)); sm.set_array([])
-    cb = plt.colorbar(sm, ax=ax, fraction=0.03, pad=0.01)
-    cb.set_label("Markers reconstructable", fontsize=15, color='white')
-    cb.ax.yaxis.set_tick_params(color='white', labelcolor='white')
+    cb = plt.colorbar(sm, ax=ax, fraction=0.03, pad=0.01,
+                      ticks=[0, 0.25, 0.5, 0.75, 1.0])
+    cb.set_ticklabels(["0%", "25%", "50%", "75%", "100%"])
+    # Colorbar sits on the white figure background → dark text, not white.
+    cb.set_label("% of body markers with ≥2 views\n(green = all reconstructable, red = none)",
+                 fontsize=12, color='black')
+    cb.ax.yaxis.set_tick_params(color='black', labelcolor='black', labelsize=12)
     ax.set_aspect('equal'); ax.set_xlabel("X (m)", fontsize=16); ax.set_ylabel("Y (m)", fontsize=16)
     ax.set_title("Marker reconstruction heatmap (% of body markers with ≥2 views)",
                  fontsize=17, fontweight='bold')

@@ -5,6 +5,38 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.3.0] — 2026-09-15 — Marker-based placement quality (STS, tripods, viz)
+
+### Added
+- **Beside-corridor STS point** — a `point` capture zone accepts `y_offset` (shift
+  off the walk axis, e.g. a sit-to-stand chair beside the corridor) and `x`
+  (pin the point along the corridor instead of the analysis-zone centre).
+- **STS x sweep** — `x_options: [...]` on the point zone tests several STS
+  positions as separate combos and reports the best. NOTE: run the sweep with
+  `--workers 1` (or as separate jobs); the `ProcessPoolExecutor` parallel path
+  is unreliable on Windows for the marker-based load.
+- **Isolated-camera relocation pass** (`optimization.relocate_isolated`, default
+  on) — after placement, any camera whose marginal contribution to the score is
+  ~0 (stranded far from the zone / out of useful range) is relocated to the best
+  free position. Prevents wasted cameras when a fixed count exceeds what the
+  geometry can usefully exploit.
+
+### Fixed
+- **Tripods can no longer be placed on the subject.** They were already kept out
+  of the walk corridor (`walk_axis_margin`); they are now also excluded from the
+  STS spot (within `STS_RADIUS + 0.35 m`), where the subject stands/sits.
+- **Marker heatmap colour scale is now labelled** — the colour bar shows explicit
+  0–100 % ticks ("green = all markers reconstructable, red = none") in a colour
+  visible on the white figure background (was unlabelled / white-on-white).
+- The parallel combo worker now honours the STS `y_offset` / explicit `x`
+  (it previously recomputed the STS on the walk axis, ignoring both).
+
+### Changed
+- Default marker sampling trimmed from `marker_ring: 8` to `6` (24 markers/point
+  instead of 32) — ~25 % faster with negligible occlusion-accuracy loss.
+
+---
+
 ## [1.2.1] — 2026-07-08 — Packaging fixes (fresh-install correctness)
 
 ### Fixed

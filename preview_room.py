@@ -131,11 +131,16 @@ def _point_circles(zone, all_zones):
     if parent is None:
         return []
 
-    # Use sub_zone rects to derive centre points
+    # Use sub_zone rects to derive centre points; y_offset shifts the point
+    # (e.g. STS chair) off the walk axis so it can sit beside the corridor, and
+    # an explicit x pins it along the corridor.
+    y_offset = float(getattr(zone, "y_offset", 0.0))
+    x_abs    = getattr(zone, "x", None)
     sub_rects = _corridor_rects(parent, all_zones)
     circles = []
     for (x0, y0, w, h) in sub_rects:
-        circles.append((x0 + w / 2, y0 + h / 2, radius))
+        cx = x_abs if x_abs is not None else x0 + w / 2
+        circles.append((cx, y0 + h / 2 + y_offset, radius))
     return circles
 
 
